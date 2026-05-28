@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Binance Wallet · Savings Campaign</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #121820;
+      --surface-2: #1a2230;
+      --border: #2a3548;
+      --text: #e8edf5;
+      --muted: #8b9bb4;
+      --accent: #f59e0b;
+      --accent-dim: #b45309;
+      --positive: #22c55e;
+      --negative: #ef4444;
+      --radius: 10px;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: "SF Mono", "Fira Code", "Cascadia Code", monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(245, 158, 11, 0.08), transparent),
+        radial-gradient(ellipse 60% 40% at 0% 50%, rgba(38, 161, 123, 0.05), transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 3rem;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { color: var(--muted); font-size: 0.88rem; margin-top: 0.35rem; max-width: 52rem; }
+    .brand .ref { color: var(--accent); font-family: var(--mono); }
+    .header-actions { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent-dim); background: #243044; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { border-color: rgba(245, 158, 11, 0.45); color: var(--accent); }
+    .timestamp { font-size: 0.78rem; color: var(--muted); font-family: var(--mono); }
+    .tabs {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+    .tab {
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      color: var(--text);
+      border-color: var(--accent-dim);
+      background: rgba(245, 158, 11, 0.1);
+    }
+    .tab.soon { opacity: 0.45; cursor: not-allowed; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 1.25rem;
+      overflow: hidden;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.95rem 1.2rem;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-head h2 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .panel-head h2::before {
+      content: "";
+      width: 4px;
+      height: 16px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+    .panel-body { padding: 1.15rem 1.2rem; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+    }
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+    }
+    .kpi-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .kpi-val { font-size: 1.35rem; font-weight: 700; margin-top: 0.25rem; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 0.2rem; }
+    .kpi-delta { font-size: 0.75rem; font-weight: 600; margin-top: 0.15rem; }
+    .delta-pos { color: var(--positive); }
+    .delta-neg { color: var(--negative); }
+    .delta-neutral { color: var(--muted); }
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 0.85rem;
+    }
+    .chart-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem;
+      min-height: 260px;
+    }
+    .chart-box.span-8 { grid-column: span 8; }
+    .chart-box.span-4 { grid-column: span 4; }
+    .chart-box.span-6 { grid-column: span 6; }
+    .chart-box.span-12 { grid-column: span 12; }
+    @media (max-width: 960px) {
+      .chart-box.span-8, .chart-box.span-4, .chart-box.span-6 { grid-column: span 12; }
+    }
+    .chart-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 0.5rem; }
+    .chart-wrap { position: relative; height: 220px; }
+    .insights {
+      display: grid;
+      gap: 0.55rem;
+    }
+    .insight {
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(245, 158, 11, 0.04);
+      font-size: 0.82rem;
+      color: #d4deef;
+    }
+    .insight strong { color: var(--accent); font-weight: 600; }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 0.85rem;
+    }
+    .compare-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      background: var(--surface-2);
+    }
+    .compare-card h3 { font-size: 0.85rem; margin-bottom: 0.65rem; display: flex; align-items: center; gap: 0.45rem; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    table.data {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+    table.data th, table.data td {
+      padding: 0.45rem 0.55rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    table.data th {
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.65rem;
+      letter-spacing: 0.06em;
+    }
+    table.data tr:hover td { background: rgba(255,255,255,0.02); }
+    .mono { font-family: var(--mono); font-size: 0.72rem; }
+    .alert {
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius);
+      font-size: 0.82rem;
+      margin-bottom: 1rem;
+      border: 1px solid;
+    }
+    .alert-error { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.35); color: #fca5a5; }
+    .alert-warn { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.3); color: #fcd34d; }
+    .alert-info { background: rgba(59,130,246,0.08); border-color: rgba(59,130,246,0.3); color: #93c5fd; }
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      padding: 2.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .spinner {
+      width: 22px; height: 22px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hidden { display: none !important; }
+    footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .badge-live { background: rgba(34,197,94,0.15); color: #4ade80; }
+    .badge-soon { background: rgba(100,116,139,0.2); color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>Binance Wallet</h1>
+        <p>Binance Wallet Savings · spUSDT &amp; sUSDS · campaign from 27 May 2026</p>
+      </div>
+      <div class="header-actions">
+        <span class="timestamp" id="asOf">Loading…</span>
+        <button class="btn btn-primary" id="btnRefresh" type="button">Reload data</button>
+        <a class="btn" href="https://dune.com/sparkdotfi/spark-susds-campaign-binance-partnership" target="_blank" rel="noopener">Dune source</a>
+      </div>
+    </header>
+
+    <div id="globalAlert" class="hidden"></div>
+
+    <nav class="tabs" id="productTabs" aria-label="Product">
+      <button type="button" class="tab active" data-product="overview">Overview</button>
+      <button type="button" class="tab" data-product="spUSDT">spUSDT</button>
+      <button type="button" class="tab" data-product="sUSDS">sUSDS</button>
+      <button type="button" class="tab soon" disabled title="Coming soon">sUSDC</button>
+      <button type="button" class="tab soon" disabled title="Coming soon">spUSDC</button>
+    </nav>
+
+    <section id="view-overview">
+      <div class="panel">
+        <div class="panel-head"><h2>Cross-product snapshot</h2><span class="badge badge-live">Binance Wallet</span></div>
+        <div class="panel-body">
+          <div class="compare-grid" id="compareCards"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Key insights</h2></div>
+        <div class="panel-body"><div class="insights" id="overviewInsights"></div></div>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-box span-6">
+          <div class="chart-title">TW-TVL comparison (USD)</div>
+          <div class="chart-wrap"><canvas id="chartCompareTvl"></canvas></div>
+        </div>
+        <div class="chart-box span-6">
+          <div class="chart-title">7-day net flow (USD)</div>
+          <div class="chart-wrap"><canvas id="chartCompareFlow"></canvas></div>
+        </div>
+      </div>
+      <div class="panel hidden" id="blockscoutOverviewPanel" style="margin-top:1.1rem">
+        <div class="panel-head"><h2>Live on-chain activity (Blockscout)</h2></div>
+        <div class="panel-body" id="blockscoutOverviewWrap"></div>
+      </div>
+    </section>
+
+    <section id="view-product" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 id="productTitle">Product</h2>
+          <span id="productBadge" class="badge badge-live"></span>
+        </div>
+        <div class="panel-body">
+          <div class="kpi-grid" id="kpiGrid"></div>
+          <div class="insights" id="productInsights"></div>
+        </div>
+      </div>
+      <div class="chart-grid" style="margin-top:0">
+        <div class="chart-box span-8">
+          <div class="chart-title">Time-weighted TVL (USD)</div>
+          <div class="chart-wrap"><canvas id="chartTvl"></canvas></div>
+        </div>
+        <div class="chart-box span-4">
+          <div class="chart-title">Active vs cumulative users</div>
+          <div class="chart-wrap"><canvas id="chartUsers"></canvas></div>
+        </div>
+        <div class="chart-box span-6">
+          <div class="chart-title">Daily net flow (USD)</div>
+          <div class="chart-wrap"><canvas id="chartNetFlow"></canvas></div>
+        </div>
+        <div class="chart-box span-6">
+          <div class="chart-title">Inflow vs outflow (USD)</div>
+          <div class="chart-wrap"><canvas id="chartInOut"></canvas></div>
+        </div>
+      </div>
+      <div class="panel" id="holdersPanel" style="margin-top:1.25rem">
+        <div class="panel-head"><h2>Top holders (latest day)</h2></div>
+        <div class="panel-body" id="topHoldersWrap"></div>
+      </div>
+      <div class="panel hidden" id="blockscoutProductPanel" style="margin-top:1.25rem">
+        <div class="panel-head"><h2>Wallet activity monitor (Blockscout)</h2></div>
+        <div class="panel-body" id="blockscoutProductWrap"></div>
+      </div>
+    </section>
+
+    <footer>
+      Data: embedded in this file (edit <code>EMBEDDED_DASHBOARD</code>) or optional <code>integrator_dashboard.json</code>.
+      <a href="https://dune.com/sparkdotfi/spark-susds-campaign-binance-partnership" target="_blank" rel="noopener">Dune source</a>
+    </footer>
+  </div>
+
+  <script>
+    const REF_CODE = '188';
+    const INTEGRATOR = 'Binance Wallet Savings';
+    const CAMPAIGN_START = '2026-05-27';
+
+    const DATA_ENDPOINT = '/api/integrator-188-data';
+    const STATIC_JSON = 'integrator_dashboard.json';
+
+    /** Edit this block to update numbers without an API (used on GitHub / Vercel static). */
+    const EMBEDDED_DASHBOARD = {
+      updated_at: '2026-05-28',
+      products: {
+        spUSDT: {
+          daily: [
+            { date: '2026-05-27', tw_tvl_usd: 8500000, net_flow_usd: 120000, inflow_usd: 200000, outflow_usd: 80000, active_users: 45, cumulative_users: 90, avg_deposit_usd: 188000 },
+            { date: '2026-05-28', tw_tvl_usd: 9200000, net_flow_usd: 700000, inflow_usd: 850000, outflow_usd: 150000, active_users: 52, cumulative_users: 105, avg_deposit_usd: 176000 },
+          ],
+        },
+        sUSDS: {
+          daily: [
+            { date: '2026-05-27', tw_tvl_usd: 51774.28, net_flow_usd: 51774.28, active_users: 12, cumulative_users: 12 },
+            { date: '2026-05-28', tw_tvl_usd: 23858599.01, net_flow_usd: 23806824.73, active_users: 85, cumulative_users: 120 },
+          ],
+        },
+      },
+    };
+
+    function wrapStaticDashboard(raw) {
+      return {
+        ok: true,
+        products: raw.products || {},
+        rows: { core: [], susds_core: [], ref: [], users: [], susds_users: [] },
+        source: 'static',
+        updated_at: raw.updated_at,
+      };
+    }
+
+    const PRODUCTS = {
+      spUSDT: { key: 'spUSDT', label: 'spUSDT', color: '#26a17b', mode: 'campaign', symbols: ['spUSDT'] },
+      sUSDS: { key: 'sUSDS', label: 'sUSDS', color: '#f59e0b', mode: 'campaign', symbols: ['sUSDS'] },
+    };
+
+    const state = {
+      products: {},
+      coreRows: [],
+      susdsCoreRows: [],
+      refRows: [],
+      userRows: [],
+      susdsUserRows: [],
+      blockscout: null,
+      activeProduct: 'overview',
+      charts: {},
+    };
+
+    const $ = (sel) => document.querySelector(sel);
+
+    function fmtUsd(n, digits = 1) {
+      const v = Number(n);
+      if (!Number.isFinite(v)) return '—';
+      const abs = Math.abs(v);
+      const sign = v < 0 ? '-' : '';
+      if (abs >= 1e9) return sign + '$' + (abs / 1e9).toFixed(2) + 'B';
+      if (abs >= 1e6) return sign + '$' + (abs / 1e6).toFixed(digits) + 'M';
+      if (abs >= 1e3) return sign + '$' + (abs / 1e3).toFixed(digits) + 'K';
+      return sign + '$' + abs.toFixed(0);
+    }
+
+    function fmtNum(n) {
+      const v = Number(n);
+      if (!Number.isFinite(v)) return '—';
+      return v.toLocaleString();
+    }
+
+    function fmtPct(n) {
+      const v = Number(n);
+      if (!Number.isFinite(v)) return '—';
+      const sign = v > 0 ? '+' : '';
+      return sign + v.toFixed(1) + '%';
+    }
+
+    function fmtDate(dt) {
+      if (!dt) return '—';
+      const s = String(dt).slice(0, 10);
+      try {
+        const d = new Date(s + 'T12:00:00');
+        return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      } catch {
+        return s;
+      }
+    }
+
+    function shortDate(dt) {
+      const s = String(dt).slice(0, 10);
+      const [, m, d] = s.split('-');
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return months[+m - 1] + ' ' + (+d);
+    }
+
+    function escapeHtml(s) {
+      const d = document.createElement('div');
+      d.textContent = s ?? '';
+      return d.innerHTML;
+    }
+
+    function shortAddr(a) {
+      if (!a || !String(a).startsWith('0x') || a.length < 10) return a || '—';
+      return a.slice(0, 6) + '…' + a.slice(-4);
+    }
+
+    function dayKey(dt) {
+      return String(dt).slice(0, 10);
+    }
+
+    function toNum(v) {
+      if (v == null) return 0;
+      if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+      const n = Number(String(v).replace(/,/g, ''));
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function rowDate(r) {
+      return dayKey(r.dt || r.date || r.day || r.block_date || '');
+    }
+
+    function isLegacyRefAttributionRow(r) {
+      if (!r) return false;
+      const hasReward = r.tw_reward_usd != null && r.tw_reward_usd !== '';
+      const hasToken = (r.token_symbol || r.token);
+      const hasTvl = ['tw_tvl_usd', 'current_tw_tvl_usd', 'tvl_usd'].some((k) => r[k] != null && r[k] !== '');
+      return hasReward && hasToken && !hasTvl;
+    }
+
+    function refRowTvlUsd(r) {
+      const keys = [
+        'tw_tvl_usd', 'current_tw_tvl_usd', 'tvl_usd', 'balance_usd',
+        'sp_amount', 'sp_tvl_usd', 'tw_tvl', 'tvl',
+        'amount_usd', 'usd_value', 'value_usd', 'total_usd',
+      ];
+      for (const k of keys) {
+        if (r[k] != null && r[k] !== '') return toNum(r[k]);
+      }
+      if (isLegacyRefAttributionRow(r)) return 0;
+      const col = r[REF_CODE] ?? r[Number(REF_CODE)];
+      if (col != null && col !== '') return toNum(col);
+      const amount = toNum(r.amount);
+      const px = toNum(r.price_usd || r.usd_price || 1);
+      return amount * (px || 1);
+    }
+
+    function rowUsd(r) {
+      return refRowTvlUsd(r);
+    }
+
+    function refCacheLooksStale(rows) {
+      if (!rows?.length) return 'sUSDS cache is empty — click Refresh or run python3 refresh_integrator_cache.py';
+      if (isLegacyRefAttributionRow(rows[0])) {
+        return 'sUSDS cache uses the wrong Dune query. Click Refresh to load Q7598531 TW-TVL.';
+      }
+      const series = rows.filter((r) => String(r.ref_code) === REF_CODE && rowDate(r) >= CAMPAIGN_START);
+      const last = series.sort((a, b) => rowDate(a).localeCompare(rowDate(b))).pop();
+      if (last && refRowTvlUsd(last) < 10000) {
+        return `sUSDS TW-TVL looks too low (${fmtUsd(refRowTvlUsd(last))}) — cache may be stale; click Refresh.`;
+      }
+      return null;
+    }
+
+    function showAlert(msg, type = 'warn') {
+      const el = $('#globalAlert');
+      el.className = 'alert alert-' + type;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function hideAlert() {
+      $('#globalAlert').classList.add('hidden');
+    }
+
+    async function fetchIntegratorData() {
+      try {
+        const res = await fetch(`${DATA_ENDPOINT}?t=${Date.now()}`);
+        if (res.ok) {
+          const json = await res.json();
+          if (json.products) return json;
+        }
+      } catch (_) { /* static / GitHub hosting */ }
+
+      try {
+        const res = await fetch(`${STATIC_JSON}?t=${Date.now()}`);
+        if (res.ok) return wrapStaticDashboard(await res.json());
+      } catch (_) { /* use embedded */ }
+
+      return wrapStaticDashboard(EMBEDDED_DASHBOARD);
+    }
+
+    function duneAsOf(payload) {
+      const ts = payload?.execution?.core || payload?.execution?.users || payload?.execution?.ref;
+      if (!ts) return null;
+      try {
+        return new Date(ts).toLocaleString(undefined, {
+          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    function dailyToSeries(daily) {
+      if (!daily?.length) return [];
+      const sorted = [...daily]
+        .filter((d) => d.date && d.date >= CAMPAIGN_START)
+        .sort((a, b) => a.date.localeCompare(b.date));
+      return sorted.map((d, i) => {
+        const prev = i > 0 ? sorted[i - 1] : null;
+        const tw_tvl = +d.tw_tvl_usd || 0;
+        const net_flow = d.net_flow_usd != null
+          ? +d.net_flow_usd
+          : (prev ? tw_tvl - (+prev.tw_tvl_usd || 0) : 0);
+        return {
+          dt: d.date,
+          tw_tvl,
+          net_flow,
+          inflow: d.inflow_usd != null ? +d.inflow_usd : (net_flow > 0 ? net_flow : 0),
+          outflow: d.outflow_usd != null ? +d.outflow_usd : (net_flow < 0 ? Math.abs(net_flow) : 0),
+          active_users: d.active_users != null ? +d.active_users : null,
+          cumulative_users: d.cumulative_users != null ? +d.cumulative_users : null,
+          avg_deposit: d.avg_deposit_usd != null ? +d.avg_deposit_usd : null,
+        };
+      });
+    }
+
+    function filterCoreForProduct(rows, product) {
+      return rows
+        .filter((r) => String(r.ref_code) === REF_CODE && (product.symbols || []).includes(r.symbol))
+        .map((r) => ({
+          dt: rowDate(r),
+          cumulative_users: +r.cumulative_users || 0,
+          active_users: +r.active_users || 0,
+          tw_tvl: +r.current_tw_tvl_usd || 0,
+          avg_deposit: +r.avg_deposit_size_usd || 0,
+          inflow: +r.daily_inflow_usd || 0,
+          outflow: +r.daily_outflow_usd || 0,
+          net_flow: +r.daily_net_flow_usd || 0,
+        }))
+        .filter((r) => r.dt >= CAMPAIGN_START)
+        .sort((a, b) => a.dt.localeCompare(b.dt));
+    }
+
+    function filterRefSusds(rows) {
+      const series = rows
+        .filter((r) => String(r.ref_code) === REF_CODE)
+        .map((r) => ({ dt: rowDate(r), tw_tvl: refRowTvlUsd(r) }))
+        .filter((r) => r.dt >= CAMPAIGN_START)
+        .sort((a, b) => a.dt.localeCompare(b.dt));
+      return series.map((row, i, arr) => {
+        const prev = i > 0 ? arr[i - 1] : null;
+        const net_flow = prev ? row.tw_tvl - prev.tw_tvl : 0;
+        return {
+          ...row,
+          net_flow,
+          inflow: net_flow > 0 ? net_flow : 0,
+          outflow: net_flow < 0 ? Math.abs(net_flow) : 0,
+          cumulative_users: null,
+          active_users: null,
+          avg_deposit: null,
+        };
+      });
+    }
+
+    function getProductSeries(productKey) {
+      const fromProducts = dailyToSeries(state.products?.[productKey]?.daily);
+      if (fromProducts.length) return fromProducts;
+      const product = PRODUCTS[productKey];
+      if (productKey === 'sUSDS' && state.susdsCoreRows.length) {
+        return filterCoreForProduct(state.susdsCoreRows, product);
+      }
+      if (productKey === 'spUSDT') return filterCoreForProduct(state.coreRows, product);
+      return filterRefSusds(state.refRows);
+    }
+
+    function clearProductCharts() {
+      ['chartTvl', 'chartUsers', 'chartNetFlow', 'chartInOut'].forEach(destroyChart);
+    }
+
+    function latestRow(series) {
+      return series.length ? series[series.length - 1] : null;
+    }
+
+    function rowDaysAgo(series, days) {
+      if (series.length <= days) return series[0] || null;
+      return series[series.length - 1 - days];
+    }
+
+    function pctChange(cur, prev) {
+      if (!prev || prev === 0) return null;
+      return ((cur - prev) / Math.abs(prev)) * 100;
+    }
+
+    function sumWindow(series, field, days) {
+      const slice = series.slice(-days);
+      return slice.reduce((s, r) => s + (r[field] || 0), 0);
+    }
+
+    function buildMetrics(series, product) {
+      const last = latestRow(series);
+      const d7 = rowDaysAgo(series, 7);
+      const d1 = rowDaysAgo(series, 1);
+      if (!last) return null;
+
+      const twTvl = last.tw_tvl;
+      const twChg7 = d7 ? pctChange(twTvl, d7.tw_tvl) : null;
+      const twChg1 = d1 ? pctChange(twTvl, d1.tw_tvl) : null;
+      const net7 = sumWindow(series, 'net_flow', 7);
+      const net1 = last.net_flow;
+
+      return {
+        date: last.dt,
+        tw_tvl: twTvl,
+        tw_chg_7d: twChg7,
+        tw_chg_1d: twChg1,
+        active_users: last.active_users,
+        cumulative_users: last.cumulative_users,
+        avg_deposit: last.avg_deposit,
+        net_flow_1d: net1,
+        net_flow_7d: net7,
+        product,
+        series,
+      };
+    }
+
+    function buildInsights(metrics) {
+      if (!metrics) return ['No data for this product and ref code yet.'];
+      const lines = [];
+      const { product, tw_tvl, tw_chg_7d, tw_chg_1d, net_flow_7d, net_flow_1d, active_users, cumulative_users, avg_deposit } = metrics;
+
+      lines.push(`<strong>${product.label}</strong> TW-TVL is <strong>${fmtUsd(tw_tvl)}</strong> as of ${fmtDate(metrics.date)}.`);
+
+      if (tw_chg_7d != null) {
+        const dir = tw_chg_7d >= 0 ? 'up' : 'down';
+        lines.push(`7-day TW-TVL is <strong>${dir} ${fmtPct(Math.abs(tw_chg_7d))}</strong> (${fmtUsd(metrics.series[metrics.series.length - 8]?.tw_tvl || 0)} → ${fmtUsd(tw_tvl)}).`);
+      }
+
+      if (net_flow_7d != null) {
+        const flowDir = net_flow_7d >= 0 ? 'net inflow' : 'net outflow';
+        lines.push(`Last 7 days: <strong>${flowDir} ${fmtUsd(Math.abs(net_flow_7d))}</strong> on a net-flow basis.`);
+      }
+
+      if (net_flow_1d != null && Math.abs(net_flow_1d) > 500000) {
+        lines.push(`Latest day net flow <strong>${net_flow_1d >= 0 ? '+' : '−'}${fmtUsd(Math.abs(net_flow_1d))}</strong> — watch for single-day concentration.`);
+      }
+
+      if (product.mode === 'campaign' && active_users != null) {
+        const stickiness = cumulative_users > 0 ? (active_users / cumulative_users) * 100 : 0;
+        lines.push(`<strong>${fmtNum(active_users)}</strong> active / <strong>${fmtNum(cumulative_users)}</strong> cumulative users (${stickiness.toFixed(1)}% still holding).`);
+        if (avg_deposit != null) {
+          lines.push(`Average active deposit size: <strong>${fmtUsd(avg_deposit, 0)}</strong> per user.`);
+        }
+      } else if (product.key === 'sUSDS') {
+        lines.push('sUSDS metrics from <strong>Q7598936</strong> (Binance ref 188 campaign — same layout as spUSDT).');
+      }
+
+      return lines;
+    }
+
+    function destroyChart(id) {
+      if (state.charts[id]) {
+        state.charts[id].destroy();
+        delete state.charts[id];
+      }
+    }
+
+    const chartDefaults = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: '#8b9bb4', boxWidth: 12, font: { size: 10 } } },
+      },
+      scales: {
+        x: { ticks: { color: '#64748b', maxRotation: 0, autoSkip: true, maxTicksLimit: 8 }, grid: { color: 'rgba(42,53,72,0.5)' } },
+        y: { ticks: { color: '#64748b', callback: (v) => fmtUsd(v, 0) }, grid: { color: 'rgba(42,53,72,0.5)' } },
+      },
+    };
+
+    function renderLineChart(canvasId, labels, datasets) {
+      destroyChart(canvasId);
+      const ctx = document.getElementById(canvasId);
+      if (!ctx) return;
+      state.charts[canvasId] = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          ...chartDefaults,
+          interaction: { mode: 'index', intersect: false },
+          elements: { point: { radius: 0, hoverRadius: 4 }, line: { tension: 0.25, borderWidth: 2 } },
+        },
+      });
+    }
+
+    function renderBarChart(canvasId, labels, datasets, stacked = false) {
+      destroyChart(canvasId);
+      const ctx = document.getElementById(canvasId);
+      if (!ctx) return;
+      state.charts[canvasId] = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets },
+        options: {
+          ...chartDefaults,
+          scales: {
+            ...chartDefaults.scales,
+            x: { ...chartDefaults.scales.x, stacked },
+            y: { ...chartDefaults.scales.y, stacked },
+          },
+        },
+      });
+    }
+
+    function renderProductCharts(metrics) {
+      clearProductCharts();
+      if (!metrics?.series?.length) return;
+      const s = metrics.series;
+      const labels = s.map((r) => shortDate(r.dt));
+      const color = metrics.product.color;
+
+      renderLineChart('chartTvl', labels, [{
+        label: 'TW-TVL',
+        data: s.map((r) => r.tw_tvl),
+        borderColor: color,
+        backgroundColor: color + '22',
+        fill: true,
+      }]);
+
+      if (metrics.product.mode === 'campaign') {
+        renderLineChart('chartUsers', labels, [
+          { label: 'Cumulative', data: s.map((r) => r.cumulative_users), borderColor: '#64748b', borderDash: [4, 4] },
+          { label: 'Active', data: s.map((r) => r.active_users), borderColor: color },
+        ]);
+      } else {
+        renderLineChart('chartUsers', labels, [{
+          label: 'Ref-code TVL (proxy)',
+          data: s.map((r) => r.tw_tvl),
+          borderColor: '#94a3b8',
+          borderDash: [6, 3],
+        }]);
+      }
+
+      renderBarChart('chartNetFlow', labels, [{
+        label: 'Net flow',
+        data: s.map((r) => r.net_flow),
+        backgroundColor: s.map((r) => (r.net_flow >= 0 ? 'rgba(34,197,94,0.55)' : 'rgba(239,68,68,0.55)')),
+      }]);
+
+      renderBarChart('chartInOut', labels, [
+        { label: 'Inflow', data: s.map((r) => r.inflow), backgroundColor: 'rgba(34,197,94,0.45)' },
+        { label: 'Outflow', data: s.map((r) => Math.abs(r.outflow || 0)), backgroundColor: 'rgba(239,68,68,0.45)' },
+      ], true);
+    }
+
+    function renderCompareCharts() {
+      const sp = buildMetrics(getProductSeries('spUSDT'), PRODUCTS.spUSDT);
+      const su = buildMetrics(getProductSeries('sUSDS'), PRODUCTS.sUSDS);
+      const dates = [...new Set([
+        ...(sp?.series || []).map((r) => r.dt),
+        ...(su?.series || []).map((r) => r.dt),
+      ])].sort();
+      const labels = dates.map(shortDate);
+
+      renderLineChart('chartCompareTvl', labels, [
+        {
+          label: 'spUSDT',
+          data: dates.map((dt) => sp?.series.find((r) => r.dt === dt)?.tw_tvl ?? null),
+          borderColor: PRODUCTS.spUSDT.color,
+          spanGaps: true,
+        },
+        {
+          label: 'sUSDS',
+          data: dates.map((dt) => su?.series.find((r) => r.dt === dt)?.tw_tvl ?? null),
+          borderColor: PRODUCTS.sUSDS.color,
+          spanGaps: true,
+        },
+      ]);
+
+      const last7 = dates.slice(-7);
+      renderBarChart('chartCompareFlow', last7.map(shortDate), [
+        {
+          label: 'spUSDT net',
+          data: last7.map((dt) => sp?.series.find((r) => r.dt === dt)?.net_flow ?? 0),
+          backgroundColor: PRODUCTS.spUSDT.color + '99',
+        },
+        {
+          label: 'sUSDS net',
+          data: last7.map((dt) => su?.series.find((r) => r.dt === dt)?.net_flow ?? 0),
+          backgroundColor: PRODUCTS.sUSDS.color + '99',
+        },
+      ]);
+    }
+
+    function renderKpis(metrics) {
+      const grid = $('#kpiGrid');
+      if (!metrics) {
+        grid.innerHTML = '<p style="color:var(--muted)">No metrics available.</p>';
+        return;
+      }
+      const d7cls = metrics.tw_chg_7d >= 0 ? 'delta-pos' : 'delta-neg';
+      const d1cls = metrics.tw_chg_1d >= 0 ? 'delta-pos' : 'delta-neg';
+      const nfcls = metrics.net_flow_1d >= 0 ? 'delta-pos' : 'delta-neg';
+
+      const cards = [
+        { label: 'TW-TVL (USD)', val: fmtUsd(metrics.tw_tvl), sub: fmtDate(metrics.date) },
+        { label: '7d TW-TVL Δ', val: metrics.tw_chg_7d != null ? fmtPct(metrics.tw_chg_7d) : '—', cls: d7cls, sub: 'vs 7 days ago' },
+        { label: '1d TW-TVL Δ', val: metrics.tw_chg_1d != null ? fmtPct(metrics.tw_chg_1d) : '—', cls: d1cls, sub: 'vs prior day' },
+        { label: '7d net flow', val: fmtUsd(metrics.net_flow_7d), sub: 'sum of daily net' },
+        { label: 'Latest net flow', val: fmtUsd(metrics.net_flow_1d), cls: nfcls, sub: 'most recent day' },
+      ];
+
+      if (metrics.product.mode === 'campaign') {
+        cards.push(
+          { label: 'Active users', val: fmtNum(metrics.active_users), sub: 'balance > 0' },
+          { label: 'Cumulative users', val: fmtNum(metrics.cumulative_users), sub: 'since campaign start' },
+          { label: 'Avg deposit / user', val: fmtUsd(metrics.avg_deposit, 0), sub: 'active holders' },
+        );
+      }
+
+      grid.innerHTML = cards.map((c) => `
+        <div class="kpi">
+          <div class="kpi-label">${c.label}</div>
+          <div class="kpi-val">${c.val}</div>
+          ${c.cls ? `<div class="kpi-delta ${c.cls}">${c.sub}</div>` : `<div class="kpi-sub">${c.sub || ''}</div>`}
+        </div>
+      `).join('');
+    }
+
+    function renderTopHolders(productKey) {
+      const wrap = $('#topHoldersWrap');
+      const userRows = productKey === 'sUSDS' ? state.susdsUserRows : state.userRows;
+      if (!userRows.length) {
+        wrap.innerHTML = '<p style="color:var(--muted);font-size:0.82rem;margin:0">Holder table needs user query (set <code>INTEGRATOR_SUSDS_USERS=1</code> for sUSDS Q7598937).</p>';
+        return;
+      }
+      const latestDates = [...new Set(userRows.map((r) => dayKey(r.date || r.dt)))].sort();
+      const latest = latestDates[latestDates.length - 1];
+      if (!latest) {
+        wrap.innerHTML = '<p style="color:var(--muted)">No user rows.</p>';
+        return;
+      }
+      const rows = userRows
+        .filter((r) => dayKey(r.date || r.dt) === latest && (r.is_active === true || r.is_active === 'true' || r.is_active === 1))
+        .sort((a, b) => (+b.balance_usd || 0) - (+a.balance_usd || 0))
+        .slice(0, 25);
+
+      wrap.innerHTML = `
+        <p style="font-size:0.75rem;color:var(--muted);margin-bottom:0.65rem">${fmtDate(latest)} · top ${rows.length} active wallets</p>
+        <table class="data">
+          <thead><tr>
+            <th>#</th><th>Entity</th><th>Address</th><th>Balance</th><th>1d net</th><th>First deposit</th>
+          </tr></thead>
+          <tbody>
+            ${rows.map((r, i) => `
+              <tr>
+                <td>${i + 1}</td>
+                <td>${escapeHtml((r.entity || '').trim() || '—')}</td>
+                <td class="mono">${escapeHtml(shortAddr(r.user_address || r.user_addr))}</td>
+                <td>${fmtUsd(r.balance_usd)}</td>
+                <td class="${(+r.daily_net_flow_usd || 0) >= 0 ? 'delta-pos' : 'delta-neg'}">${fmtUsd(r.daily_net_flow_usd)}</td>
+                <td>${fmtDate(r.first_deposit_date)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    function renderCompareCards() {
+      const el = $('#compareCards');
+      const items = ['spUSDT', 'sUSDS'].map((key) => {
+        const m = buildMetrics(getProductSeries(key), PRODUCTS[key]);
+        const p = PRODUCTS[key];
+        if (!m) {
+          return `<div class="compare-card"><h3><span class="dot" style="background:${p.color}"></span>${p.label}</h3><p style="color:var(--muted);font-size:0.82rem">No data</p></div>`;
+        }
+        return `<div class="compare-card">
+          <h3><span class="dot" style="background:${p.color}"></span>${p.label}</h3>
+          <div class="kpi-val" style="font-size:1.5rem;color:${p.color}">${fmtUsd(m.tw_tvl)}</div>
+          <div class="kpi-sub">TW-TVL · ${fmtDate(m.date)}</div>
+          <div style="margin-top:0.65rem;font-size:0.78rem;display:grid;gap:0.25rem">
+            <span>7d Δ: <span class="${m.tw_chg_7d >= 0 ? 'delta-pos' : 'delta-neg'}">${m.tw_chg_7d != null ? fmtPct(m.tw_chg_7d) : '—'}</span></span>
+            <span>7d net flow: <span class="${m.net_flow_7d >= 0 ? 'delta-pos' : 'delta-neg'}">${fmtUsd(m.net_flow_7d)}</span></span>
+            ${m.active_users != null ? `<span>Active users: ${fmtNum(m.active_users)}</span>` : ''}
+          </div>
+        </div>`;
+      });
+      el.innerHTML = items.join('');
+    }
+
+    function renderOverviewInsights() {
+      const sp = buildMetrics(getProductSeries('spUSDT'), PRODUCTS.spUSDT);
+      const su = buildMetrics(getProductSeries('sUSDS'), PRODUCTS.sUSDS);
+      const lines = [];
+
+      if (sp && su) {
+        const total = sp.tw_tvl + su.tw_tvl;
+        const spShare = total > 0 ? (sp.tw_tvl / total) * 100 : 0;
+        lines.push(`Combined ref <strong>188</strong> TW-TVL: <strong>${fmtUsd(total)}</strong> — spUSDT <strong>${spShare.toFixed(0)}%</strong> · sUSDS <strong>${(100 - spShare).toFixed(0)}%</strong>.`);
+      }
+
+      [...buildInsights(sp), ...buildInsights(su)].forEach((l) => {
+        if (!lines.includes(l)) lines.push(l);
+      });
+
+      $('#overviewInsights').innerHTML = lines.map((t) => `<div class="insight">${t}</div>`).join('');
+    }
+
+    function renderBlockscoutCards(targetId) {
+      const wrap = $(targetId);
+      if (!wrap) return;
+      wrap.innerHTML = '<p style="color:var(--muted);font-size:0.82rem;margin:0">On-chain activity panel disabled in minimal mode (2 Dune queries only).</p>';
+    }
+
+    function setView(product) {
+      state.activeProduct = product;
+      document.querySelectorAll('.tab').forEach((t) => {
+        t.classList.toggle('active', t.dataset.product === product);
+      });
+      $('#view-overview').classList.toggle('hidden', product !== 'overview');
+      $('#view-product').classList.toggle('hidden', product === 'overview');
+
+      if (product === 'overview') {
+        renderCompareCards();
+        renderOverviewInsights();
+        renderCompareCharts();
+        return;
+      }
+
+      clearProductCharts();
+      const p = PRODUCTS[product];
+      $('#productTitle').textContent = `${p.label} · ${INTEGRATOR}`;
+      $('#productBadge').textContent = product === 'spUSDT' ? 'Q6835493' : 'Q7598936';
+
+      const series = getProductSeries(product);
+      const metrics = buildMetrics(series, p);
+      renderKpis(metrics);
+      $('#productInsights').innerHTML = (metrics ? buildInsights(metrics) : ['No data yet for ' + product + ' — wait for Dune refresh or click Refresh.'])
+        .map((t) => `<div class="insight">${t}</div>`).join('');
+      renderProductCharts(metrics);
+      renderTopHolders(product);
+    }
+
+    async function loadData({ triggerRefresh = false } = {}) {
+      const btn = $('#btnRefresh');
+      btn.disabled = true;
+      hideAlert();
+
+      try {
+        if (triggerRefresh) showAlert('Reloading dashboard data…', 'info');
+        const payload = await fetchIntegratorData();
+        state.products = payload.products || {};
+        state.coreRows = payload.rows?.core || [];
+        state.susdsCoreRows = payload.rows?.susds_core || [];
+        state.refRows = payload.rows?.ref || [];
+        state.userRows = payload.rows?.users || [];
+        state.susdsUserRows = payload.rows?.susds_users || [];
+        state.blockscout = payload.blockscout || null;
+
+        const asOf = duneAsOf(payload);
+        const ageMin = payload.cache_age_sec != null ? Math.round(payload.cache_age_sec / 60) : null;
+        let status = payload.source || 'cache';
+        if (payload.stale) status = 'stale (refreshing)';
+        if (payload.refreshing || payload.warming) status = 'refreshing…';
+        $('#asOf').textContent = asOf
+          ? `Dune ${asOf}${ageMin != null ? ` · cache ${ageMin}m old · ${status}` : ''}`
+          : (payload.updated_at ? `Updated ${payload.updated_at} · ${status}` : status);
+
+        if (payload.refreshing || payload.warming) {
+          showAlert('Loading from Dune. Retrying in 12s…', 'info');
+          setTimeout(() => loadData(), 12000);
+          return;
+        }
+
+        const spLen = getProductSeries('spUSDT').length;
+        const suLen = getProductSeries('sUSDS').length;
+        if (!spLen && !suLen) {
+          showAlert('No campaign data — edit EMBEDDED_DASHBOARD in index.html or add integrator_dashboard.json.', 'error');
+        } else {
+          const staleMsg = refCacheLooksStale(state.refRows);
+          if (staleMsg) showAlert(staleMsg, 'warn');
+          else if (!spLen) showAlert('spUSDT core missing — refresh may still be running or Dune returned empty.', 'warn');
+          else if (!suLen) showAlert('sUSDS ref data missing — click Refresh.', 'warn');
+        }
+
+        setView(state.activeProduct);
+      } catch (err) {
+        console.error(err);
+        const msg = String(err.message || err);
+        if (err.warming || msg.includes('warming') || msg.includes('building')) {
+          showAlert('Cache is building. Retrying in 12s…', 'info');
+          setTimeout(() => loadData(), 12000);
+          return;
+        }
+        showAlert('Failed to load data: ' + msg, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.querySelectorAll('.tab:not(.soon)').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const product = tab.dataset.product;
+        if (product && !tab.disabled) setView(product);
+      });
+    });
+
+    $('#btnRefresh').addEventListener('click', () => loadData({ triggerRefresh: true }));
+    loadData();
+  </script>
+</body>
+</html>
